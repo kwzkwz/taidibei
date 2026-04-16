@@ -1,0 +1,27 @@
+一、 项目核心逻辑
+本项目采用 “解析提取 + 结构化查询 + 非结构化检索” 的三位一体架构 
+ 
+ 
+1.任务一（数据入库）：利用 pdf_extractor.py 从 PDF 财报中提取财务数据 。通过 data_validator.py 进行会计恒等式校验，确保数据准确后存入 MySQL 数据库 
+ 
+2.  任务二（智能问数）：用户输入自然语言，系统通过 task2_official_runner.py 调用大模型，将语言转译为 SQL 语句并在数据库中查询 。如果意图模糊（如未说明年份），系统会主动反问澄清 ；查询结果会自动调用 visualizer.py 生成可视化图表 
+ 
+3.  任务三（增强分析）：针对涉及政策、归因或趋势的复杂问题，task_official_agent.py 启动 Agent 模式 。它会自主规划任务，通过向量数据库（RAG）检索研报内容，结合 SQL 查询结果进行跨模态整合，并输出带有原文引用的归因报告 。
+ 
+二、 运行指南
+（请确保你的环境中已安装 Python 3.10+ 以及 MySQL），并按以下顺序执行：
+1. 基础配置在 src/utils/llm_api.py 中填入你的 API Key。在各主运行脚本的 __main__ 区域或配置文件中填入你的 MySQL 密码。
+2. 执行流程
+①重置与建表：运行 python reset_db.py。作用：清空旧数据并根据附件3创建核心业绩、资产负债、利润、现金流四张表 。②任务一（数据提取）：运行 python src/task1_pipeline/pdf_extractor.py。作用：解析 data/raw_pdfs/ 下的财报并入库 。③任务三准备（知识库构建）：运行 python src/task3_rag_agent/build_rag_db.py。作用：将研报 PDF 切片向量化，生成 chroma_db 文件夹 。④跑全量测试（导出结果）：运行 python src/task2_assistant/task2_official_runner.py 生成 result_2.xlsx 。运行 python src/task3_rag_agent/task3_official_agent.py 生成 result_3.xlsx 。
+
+三、 文件及目录解释说明
+📂 核心代码目录 
+  (src/)utils/：底层基建。db_connector.py：负责 MySQL 数据库连接。llm_api.py：封装大模型接口调用。
+  task1_pipeline/：任务一。pdf_extractor.py：解析 PDF 并实现自动化入库。data_validator.py：执行“资产=负债+权益”等财务校验逻辑。
+  task2_assistant/：任务二。text_to_sql.py：存放数据库 Schema 结构。visualizer.py：自动生成官方要求的可视化图表。task2_official_runner.py：多轮对话与意图澄清的核心主控程序。
+  task3_rag_agent/：任务三。build_rag_db.py：构建向量数据库。task3_official_agent.py：Agent 自主规划与归因溯源。
+📂 数据与结果目录
+data/：存放输入数据（详见第四节）。chroma_db/：存放任务三生成的持久化向量索引。result/：存放生成的图表图片，如 B002_1.jpg 。result_2.xlsx / result_3.xlsx：最终提交的 Excel 结果文件 。
+
+四、 数据库及数据文件夹存放说明
+1. data/ 目录结构建议data/raw_pdfs/：放入附件2提供的财务报告 PDF 文件（包含上交所和深交所财报） 。data/reports_rag/：放入附件5提供的个股研报和行业研报 PDF 文件 。data/test_questions/：放入附件4：问题汇总.xlsx（用于任务二） 。放入附件6：问题汇总.xlsx（用于任务三） 。2. MySQL 数据库说明数据库名：建议命名为 teddy_b_finance。数据内容：由 pdf_extractor.py 解析后自动存入 。包含表：core_performance_indicators_sheet（核心业绩）、balance_sheet（资产负债表）、income_sheet（利润表）、cash_flow_sheet（现金流量表） 。

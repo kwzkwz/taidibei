@@ -1,0 +1,21 @@
+# 基础数据处理与数据库交互
+pandas==2.2.0
+PyMySQL==1.1.0
+SQLAlchemy==2.0.25
+
+# 任务一：PDF精准解析利器
+pdfplumber==0.10.4
+fuzzywuzzy==0.18.0
+
+# 任务二：大语言模型框架与可视化
+langchain==0.1.0
+openai==1.10.0      # 用于调用兼容 OpenAI 格式的国产大模型 API (如 DeepSeek, 智谱)
+pyecharts==2.0.4    # 生成精美且符合赛题要求的可视化图表
+matplotlib==3.8.2
+
+# 任务三：RAG 与向量数据库
+PyMuPDF==1.23.8     # 也就是 fitz，提取研报图文极快
+chromadb==0.4.22    # 轻量级本地向量数据库，适合比赛用
+sentence-transformers==2.2.2 # 文本向量化模型
+
+sk-af090e3714644611bab7b62055ab44bf
